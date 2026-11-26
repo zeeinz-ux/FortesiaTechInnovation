@@ -38,6 +38,11 @@ BLUEPRINT_RENCANA_LANDING_PAGE.md
 BLUEPRINT_FORTEAI_ASSISTANT.md
 BLUEPRINT_LOGO_BRANDING.md
 
+# AI Agent Instructions & Skills
+.agents/
+AGENTS.md
+SKILL.md
+
 # Local Brand Asset Exports
 /public/brand/
 /public/brand.zip

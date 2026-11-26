@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 220" width="100%" fill="none" role="img" aria-label="Arsitektur Bertingkat Asisten ForteAI">
+  <style>
+    @keyframes packet-flow {
+      0% { stroke-dashoffset: 64; }
+      100% { stroke-dashoffset: 0; }
+    }
+    @keyframes tier-glow {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 1; }
+    }
+    .flow-dash {
+      stroke-dasharray: 6 10;
+      animation: packet-flow 1.4s linear infinite;
+    }
+    .dot-1 { animation: tier-glow 2.4s ease-in-out infinite; }
+    .dot-2 { animation: tier-glow 2.4s ease-in-out 0.8s infinite; }
+    .dot-3 { animation: tier-glow 2.4s ease-in-out 1.6s infinite; }
+  </style>
+
+  <rect x="0.5" y="0.5" width="1199" height="219" rx="14" fill="#09090B" stroke="#27272A" />
+
+  <!-- Tier 01 -->
+  <g transform="translate(40, 34)">
+    <rect x="0.5" y="0.5" width="332" height="152" rx="12" fill="#111116" stroke="#27272A" />
+    <circle cx="24" cy="28" r="4" fill="#10B981" class="dot-1" />
+    <text x="38" y="32" fill="#A1A1AA" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" letter-spacing="1.8">
+      TIER 01 · CLIENT QUICK ACTION
+    </text>
+    <text x="20" y="68" fill="#FAFAFA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="600">
+      Respons Instan Tanpa API
+    </text>
+    <text x="20" y="96" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+      Kartu pertanyaan cepat &amp; rangkuman
+    </text>
+    <text x="20" y="116" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+      konteks langsung dari browser (0 token).
+    </text>
+    <text x="20" y="139" fill="#38BDF8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">
+      ForteAIChatPanel.tsx
+    </text>
+  </g>
+
+  <!-- Connector 1 -> 2 -->
+  <line x1="378" y1="110" x2="428" y2="110" stroke="#3F3F46" stroke-width="1.5" />
+  <line x1="378" y1="110" x2="428" y2="110" stroke="#38BDF8" stroke-width="1.8" class="flow-dash" />
+
+  <!-- Tier 02 -->
+  <g transform="translate(434, 34)">
+    <rect x="0.5" y="0.5" width="332" height="152" rx="12" fill="#111116" stroke="#27272A" />
+    <circle cx="24" cy="28" r="4" fill="#38BDF8" class="dot-2" />
+    <text x="38" y="32" fill="#A1A1AA" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" letter-spacing="1.8">
+      TIER 02 · LOCAL KNOWLEDGE
+    </text>
+    <text x="20" y="68" fill="#FAFAFA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="600">
+      Guardrail &amp; Fallback Cerdas
+    </text>
+    <text x="20" y="96" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+      Pencocokan topik layanan, alamat resmi,
+    </text>
+    <text x="20" y="116" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+      serta fallback otomatis saat kuota habis.
+    </text>
+    <text x="20" y="139" fill="#A78BFA" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">
+      forteai-knowledge.ts
+    </text>
+  </g>
+
+  <!-- Connector 2 -> 3 -->
+  <line x1="772" y1="110" x2="822" y2="110" stroke="#3F3F46" stroke-width="1.5" />
+  <line x1="772" y1="110" x2="822" y2="110" stroke="#8B5CF6" stroke-width="1.8" class="flow-dash" />
+
+  <!-- Tier 03 -->
+  <g transform="translate(828, 34)">
+    <rect x="0.5" y="0.5" width="332" height="152" rx="12" fill="#111116" stroke="#27272A" />
+    <circle cx="24" cy="28" r="4" fill="#8B5CF6" class="dot-3" />
+    <text x="38" y="32" fill="#A1A1AA" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" letter-spacing="1.8">
+      TIER 03 · SERVERLESS PROXY
+    </text>
+    <text x="20" y="68" fill="#FAFAFA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="600">
+      Integrasi Gemini API
+    </text>
+    <text x="20" y="96" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+      Validasi origin, pembatas laju per IP,
+    </text>
+    <text x="20" y="116" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13">
+      dan proteksi kunci API di sisi server.
+    </text>
+    <text x="20" y="139" fill="#10B981" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11">
+      app/api/assistant/route.ts
+    </text>
+  </g>
+</svg>
+

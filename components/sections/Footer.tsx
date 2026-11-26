@@ -1,7 +1,8 @@
 import React from "react";
-import { Phone, Mail, MapPin } from "lucide-react";
+import { Phone, Mail, MapPin, ExternalLink } from "lucide-react";
 import Container from "@/components/ui/Container";
 import Logo from "@/components/ui/Logo";
+import { FORTESIA_LOCATION } from "@/lib/location";
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
@@ -126,9 +127,23 @@ export default function Footer() {
               </div>
               <div className="flex items-start gap-2.5">
                 <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-purple-500" />
-                <span>
-                  Melayani Klien Seluruh Indonesia (Jakarta, Surabaya, Bandung, Bali &amp; Remote)
-                </span>
+                <div className="space-y-1.5">
+                  <p className="font-semibold text-slate-900 dark:text-white">
+                    {FORTESIA_LOCATION.serviceAreaHeadline}
+                  </p>
+                  <p className="text-xs leading-relaxed text-slate-600 dark:text-slate-400">
+                    {FORTESIA_LOCATION.serviceCoverage}
+                  </p>
+                  <a
+                    href={FORTESIA_LOCATION.mapsShortUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group inline-flex items-start gap-1.5 pt-0.5 text-xs font-medium text-indigo-600 transition-colors hover:text-indigo-500 dark:text-purple-400 dark:hover:text-purple-300"
+                  >
+                    <span>Base Studio: {FORTESIA_LOCATION.fullAddress}</span>
+                    <ExternalLink className="mt-0.5 h-3.5 w-3.5 shrink-0 opacity-70 transition-opacity group-hover:opacity-100" />
+                  </a>
+                </div>
               </div>
             </div>
           </div>

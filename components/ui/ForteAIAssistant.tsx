@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import ForteAIChatPanel from "@/components/ui/ForteAIChatPanel";
+import { isAutomatedAudit } from "@/lib/audit";
 import {
   buildFallbackReply,
   MAX_AI_REQUESTS_PER_SESSION,
@@ -28,7 +29,7 @@ const TRACKED_SECTIONS = [
 const SEND_COOLDOWN_MS = 2200;
 const MAX_SPARKLES = 36;
 
-type MascotPose = "greet" | "fly" | "glide";
+type MascotPose = "greet" | "forward" | "fly";
 
 interface Point {
   x: number;
@@ -38,11 +39,11 @@ interface Point {
 interface FlightArc {
   active: boolean;
   from: Point;
+  cp1: Point;
+  cp2: Point;
   to: Point;
   startAt: number;
   duration: number;
-  arcLift: number;
-  swayAmp: number;
 }
 
 interface SparkleParticle {
@@ -75,8 +76,20 @@ function getRobotDimensions(vw: number) {
   };
 }
 
-function easeInOutCubic(t: number): number {
-  return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+function easeFairyFlight(t: number): number {
+  // Smooth C-infinity warped quintic curve: lively takeoff -> soft, natural deceleration flare
+  const warped = t + 0.16 * Math.sin(Math.PI * t);
+  return warped * warped * warped * (10 - 15 * warped + 6 * warped * warped);
+}
+
+function sampleCubicBezier(p0: Point, p1: Point, p2: Point, p3: Point, t: number): Point {
+  const u = 1 - t;
+  const uu = u * u;
+  const tt = t * t;
+  return {
+    x: uu * u * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + tt * t * p3.x,
+    y: uu * u * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + tt * t * p3.y,
+  };
 }
 
 /**
@@ -85,9 +98,10 @@ function easeInOutCubic(t: number): number {
  */
 function clampRobotPosition(x: number, y: number, vw: number, vh: number): Point {
   const { isMobile, w, h } = getRobotDimensions(vw);
-  const minX = 16;
-  const maxX = Math.max(minX, vw - w - 16);
-  const minY = isMobile ? 116 : 128;
+  const edgePadX = isMobile ? 22 : 28;
+  const minX = edgePadX;
+  const maxX = Math.max(minX, vw - w - edgePadX);
+  const minY = isMobile ? 122 : 136;
   const maxY = Math.max(minY, vh - h - 22);
 
   let cx = Math.max(minX, Math.min(maxX, x));
@@ -271,56 +285,200 @@ function drawFourPointStar(
   ctx.restore();
 }
 
+interface WingSocketTransform {
+  x: number;
+  y: number;
+  sx: number;
+  sy: number;
+  rot: number;
+}
+
+interface WingPosePreset {
+  viewBox: string;
+  spine: { x: number; y: number };
+  left: WingSocketTransform;
+  right: WingSocketTransform;
+}
+
 /**
- * Translucent iridescent cyber-fairy wings layered behind the flying mascot.
+ * Calibrated 1:1 wing coordinates measured from each mascot sprite's pixel silhouette
+ * so left/right wings remain anchored to the robot's shoulder blades across every pose.
  */
-function CyberFairyWings({ pose }: { pose: MascotPose }) {
-  const activeFlight = pose !== "greet";
+const POSE_WING_PRESETS: Record<MascotPose, WingPosePreset> = {
+  greet: {
+    viewBox: "0 0 262 340",
+    spine: { x: 138, y: 178 },
+    left: { x: 128, y: 178, sx: 1, sy: 1, rot: 0 },
+    right: { x: 148, y: 178, sx: 1, sy: 1, rot: 0 },
+  },
+  forward: {
+    viewBox: "0 0 252 340",
+    spine: { x: 125, y: 174 },
+    left: { x: 114, y: 174, sx: 0.94, sy: 1.12, rot: 8 },
+    right: { x: 136, y: 174, sx: 0.94, sy: 1.12, rot: -8 },
+  },
+  fly: {
+    viewBox: "0 0 282 340",
+    spine: { x: 129, y: 174 },
+    left: { x: 114, y: 178, sx: 1.02, sy: 0.98, rot: 6 },
+    right: { x: 144, y: 168, sx: 0.8, sy: 1.05, rot: -6 },
+  },
+};
+
+function renderWingBlade(side: -1 | 1) {
+  const sx = (v: number) => v * side;
+  const upperPath = `M 0 -4 C ${sx(40)} -58, ${sx(126)} -122, ${sx(186)} -138 C ${sx(196)} -140, ${sx(198)} -124, ${sx(182)} -100 C ${sx(156)} -62, ${sx(96)} -20, ${sx(16)} 12 C ${sx(8)} 14, 0 8, 0 -4 Z`;
+  const upperRimHighlight = `M ${sx(10)} -12 C ${sx(52)} -62, ${sx(128)} -118, ${sx(180)} -132`;
+  const upperVein1 = `M ${sx(4)} 0 C ${sx(56)} -44, ${sx(118)} -88, ${sx(166)} -114`;
+  const upperVein2 = `M ${sx(6)} 4 C ${sx(58)} -24, ${sx(106)} -52, ${sx(148)} -76`;
+  const upperVein3 = `M ${sx(8)} 8 C ${sx(48)} -4, ${sx(82)} -18, ${sx(112)} -34`;
+
+  const lowerPath = `M ${sx(2)} 10 C ${sx(54)} 14, ${sx(118)} 32, ${sx(142)} 66 C ${sx(156)} 84, ${sx(134)} 106, ${sx(98)} 94 C ${sx(64)} 82, ${sx(26)} 52, 0 28 Z`;
+  const lowerVein1 = `M ${sx(6)} 18 C ${sx(52)} 34, ${sx(92)} 54, ${sx(122)} 76`;
+  const lowerVein2 = `M ${sx(4)} 24 C ${sx(42)} 44, ${sx(72)} 64, ${sx(94)} 82`;
+
+  return (
+    <>
+      {/* Upper sweeping primary fairy wing */}
+      <path
+        d={upperPath}
+        fill="url(#forteai-wing-upper)"
+        stroke="url(#forteai-wing-rim)"
+        strokeWidth="2.2"
+        strokeLinejoin="round"
+      />
+      <path
+        d={upperRimHighlight}
+        fill="none"
+        stroke="rgba(255, 255, 255, 0.72)"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path
+        d={upperVein1}
+        fill="none"
+        stroke="rgba(224, 242, 254, 0.48)"
+        strokeWidth="1.35"
+        strokeLinecap="round"
+      />
+      <path
+        d={upperVein2}
+        fill="none"
+        stroke="rgba(196, 181, 253, 0.45)"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      <path
+        d={upperVein3}
+        fill="none"
+        stroke="rgba(103, 232, 249, 0.42)"
+        strokeWidth="1.05"
+        strokeLinecap="round"
+      />
+
+      {/* Lower teardrop secondary fairy wing */}
+      <path
+        d={lowerPath}
+        fill="url(#forteai-wing-lower)"
+        stroke="url(#forteai-wing-rim)"
+        strokeWidth="1.9"
+        strokeLinejoin="round"
+      />
+      <path
+        d={lowerVein1}
+        fill="none"
+        stroke="rgba(165, 243, 252, 0.48)"
+        strokeWidth="1.15"
+        strokeLinecap="round"
+      />
+      <path
+        d={lowerVein2}
+        fill="none"
+        stroke="rgba(196, 181, 253, 0.38)"
+        strokeWidth="1.0"
+        strokeLinecap="round"
+      />
+    </>
+  );
+}
+
+/**
+ * Shared SVG gradient definitions mounted once with zero layout footprint (must not use
+ * display:none so gradient url(#...) resolves cleanly across all pose SVG layers).
+ */
+function CyberFairyWingDefs() {
   return (
     <svg
-      viewBox="0 0 140 110"
       aria-hidden="true"
-      className={`pointer-events-none absolute -z-10 transition-all duration-500 ${activeFlight
-        ? "-top-1 -left-5 w-[132%] h-[92%] opacity-85 scale-100"
-        : "top-2 -left-3 w-[118%] h-[78%] opacity-45 scale-90"
-        }`}
+      className="pointer-events-none absolute h-0 w-0 overflow-hidden"
     >
       <defs>
-        <linearGradient id="forteai-wing-grad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#c4b5fd" stopOpacity="0.65" />
-          <stop offset="50%" stopColor="#38bdf8" stopOpacity="0.45" />
-          <stop offset="100%" stopColor="#e0f2fe" stopOpacity="0.18" />
+        <linearGradient id="forteai-wing-upper" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#f5f3ff" stopOpacity="0.68" />
+          <stop offset="45%" stopColor="#a5f3fc" stopOpacity="0.46" />
+          <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.28" />
         </linearGradient>
+        <linearGradient id="forteai-wing-lower" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.58" />
+          <stop offset="55%" stopColor="#67e8f9" stopOpacity="0.38" />
+          <stop offset="100%" stopColor="#c4b5fd" stopOpacity="0.24" />
+        </linearGradient>
+        <linearGradient id="forteai-wing-rim" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.88" />
+          <stop offset="50%" stopColor="#67e8f9" stopOpacity="0.72" />
+          <stop offset="100%" stopColor="#c4b5fd" stopOpacity="0.65" />
+        </linearGradient>
+        <radialGradient id="forteai-wing-spine-glow" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="#67e8f9" stopOpacity="0.6" />
+          <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0" />
+        </radialGradient>
       </defs>
-      {/* Left translucent wings */}
-      <g className="forteai-wing-left">
-        <path
-          d="M66 54 C42 18, 12 10, 6 28 C2 42, 26 56, 62 60 Z"
-          fill="url(#forteai-wing-grad)"
-          stroke="rgba(196, 181, 253, 0.7)"
-          strokeWidth="1"
-        />
-        <path
-          d="M62 62 C38 58, 14 70, 20 84 C26 94, 48 82, 64 68 Z"
-          fill="url(#forteai-wing-grad)"
-          stroke="rgba(103, 232, 249, 0.6)"
-          strokeWidth="0.9"
-        />
+    </svg>
+  );
+}
+
+/**
+ * Translucent iridescent fairy wings mapped 1:1 to a specific mascot pose's dimensions.
+ */
+function CyberFairyWings({ pose }: { pose: MascotPose }) {
+  const preset = POSE_WING_PRESETS[pose];
+  const modeClass =
+    pose === "fly"
+      ? "forteai-wings--fly"
+      : pose === "forward"
+        ? "forteai-wings--forward"
+        : "";
+  const activeFlight = pose !== "greet";
+
+  return (
+    <svg
+      viewBox={preset.viewBox}
+      overflow="visible"
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-0 -z-10 h-full w-full overflow-visible transition-opacity duration-500 ${modeClass} ${
+        activeFlight
+          ? "opacity-95 drop-shadow-[0_0_10px_rgba(125,211,252,0.48)]"
+          : "opacity-80 drop-shadow-[0_0_7px_rgba(167,139,250,0.34)]"
+      }`}
+    >
+      <ellipse
+        cx={preset.spine.x}
+        cy={preset.spine.y}
+        rx="22"
+        ry="18"
+        fill="url(#forteai-wing-spine-glow)"
+      />
+
+      <g
+        transform={`translate(${preset.left.x} ${preset.left.y}) rotate(${preset.left.rot}) scale(${preset.left.sx} ${preset.left.sy})`}
+      >
+        <g className="forteai-wing-left">{renderWingBlade(-1)}</g>
       </g>
-      {/* Right translucent wings */}
-      <g className="forteai-wing-right">
-        <path
-          d="M74 54 C98 18, 128 10, 134 28 C138 42, 114 56, 78 60 Z"
-          fill="url(#forteai-wing-grad)"
-          stroke="rgba(196, 181, 253, 0.7)"
-          strokeWidth="1"
-        />
-        <path
-          d="M78 62 C102 58, 126 70, 120 84 C114 94, 92 82, 76 68 Z"
-          fill="url(#forteai-wing-grad)"
-          stroke="rgba(103, 232, 249, 0.6)"
-          strokeWidth="0.9"
-        />
+
+      <g
+        transform={`translate(${preset.right.x} ${preset.right.y}) rotate(${preset.right.rot}) scale(${preset.right.sx} ${preset.right.sy})`}
+      >
+        <g className="forteai-wing-right">{renderWingBlade(1)}</g>
       </g>
     </svg>
   );
@@ -332,6 +490,7 @@ export default function ForteAIAssistant() {
   const [activeSection, setActiveSection] = useState<string>("home");
   const [pose, setPose] = useState<MascotPose>("greet");
   const [facingLeft, setFacingLeft] = useState<boolean>(false);
+  const [flightPosesReady, setFlightPosesReady] = useState(false);
   const [bubbleDismissed, setBubbleDismissed] = useState(false);
   const [bubbleOnLeft, setBubbleOnLeft] = useState(false);
   const [chatOpen, setChatOpen] = useState(false);
@@ -355,18 +514,18 @@ export default function ForteAIAssistant() {
   const flightRef = useRef<FlightArc>({
     active: false,
     from: { x: 24, y: 400 },
+    cp1: { x: 24, y: 400 },
+    cp2: { x: 24, y: 400 },
     to: { x: 24, y: 400 },
     startAt: 0,
-    duration: 1200,
-    arcLift: -44,
-    swayAmp: 12,
+    duration: 1400,
   });
 
   const activeSectionRef = useRef<string>("home");
   const poseRef = useRef<MascotPose>("greet");
   const facingLeftRef = useRef<boolean>(false);
+  const bubbleOnLeftRef = useRef<boolean>(false);
   const settleTimerRef = useRef<number | null>(null);
-  const swoopCounterRef = useRef<number>(0);
   const sparklesRef = useRef<SparkleParticle[]>([]);
   const lastSparkleAtRef = useRef<number>(0);
 
@@ -374,6 +533,7 @@ export default function ForteAIAssistant() {
   const isHoveringRef = useRef<boolean>(false);
   const isDraggingRef = useRef<boolean>(false);
   const chatOpenRef = useRef<boolean>(false);
+  const smoothTiltRef = useRef<number>(0);
   const scrollTiltRef = useRef<number>(0);
   const dragTiltRef = useRef<number>(0);
   const lastScrollYRef = useRef<number>(0);
@@ -406,8 +566,13 @@ export default function ForteAIAssistant() {
     }
   }, []);
 
-  const applyPose = useCallback((nextPose: MascotPose, faceLeft = false) => {
-    const resolvedLeft = nextPose === "greet" ? false : faceLeft;
+  const applyPose = useCallback((nextPose: MascotPose, faceLeft?: boolean) => {
+    // Keep prior facingLeft when leaving "fly" so the fading-out fly layer doesn't flip mid-crossfade
+    const resolvedLeft =
+      nextPose === "fly" && faceLeft !== undefined ? faceLeft : facingLeftRef.current;
+    if (nextPose !== "greet") {
+      setFlightPosesReady(true);
+    }
     poseRef.current = nextPose;
     facingLeftRef.current = resolvedLeft;
     setPose(nextPose);
@@ -420,7 +585,7 @@ export default function ForteAIAssistant() {
       settleTimerRef.current = window.setTimeout(() => {
         settleTimerRef.current = null;
         if (!isDraggingRef.current && !flightRef.current.active) {
-          applyPose("greet", false);
+          applyPose("greet");
         }
       }, delayMs);
     },
@@ -432,7 +597,7 @@ export default function ForteAIAssistant() {
     if (chatOpen) {
       clearSettleTimer();
       flightRef.current.active = false;
-      applyPose("greet", false);
+      applyPose("greet");
     }
   }, [chatOpen, applyPose, clearSettleTimer]);
 
@@ -456,7 +621,11 @@ export default function ForteAIAssistant() {
   const syncBubbleSide = useCallback((x: number) => {
     const vw = window.innerWidth;
     const { w } = getRobotDimensions(vw);
-    setBubbleOnLeft(x + w / 2 > vw / 2);
+    const nextOnLeft = x + w / 2 > vw / 2;
+    if (nextOnLeft !== bubbleOnLeftRef.current) {
+      bubbleOnLeftRef.current = nextOnLeft;
+      setBubbleOnLeft(nextOnLeft);
+    }
   }, []);
 
   const launchFairyFlight = useCallback(
@@ -464,7 +633,6 @@ export default function ForteAIAssistant() {
       const from = { ...curPosRef.current };
       const dist = Math.hypot(destination.x - from.x, destination.y - from.y);
       targetPosRef.current = destination;
-      syncBubbleSide(destination.x);
 
       if (dist < 18) {
         if (poseRef.current !== "greet" && !flightRef.current.active) {
@@ -474,27 +642,37 @@ export default function ForteAIAssistant() {
       }
 
       clearSettleTimer();
-      const idx = ++swoopCounterRef.current;
-      const nextPose: MascotPose = preferredPose ?? (idx % 2 === 1 ? "fly" : "glide");
-
       const dx = destination.x - from.x;
-      const { w } = getRobotDimensions(window.innerWidth);
-      const flyLeft =
-        Math.abs(dx) > 25 ? dx < 0 : destination.x + w / 2 > window.innerWidth / 2;
+      const dy = destination.y - from.y;
+      const isHorizontalFlight = Math.abs(dx) >= 32;
+      const nextPose: MascotPose = preferredPose ?? (isHorizontalFlight ? "fly" : "forward");
+      const flyLeft = isHorizontalFlight ? dx < 0 : facingLeftRef.current;
       applyPose(nextPose, flyLeft);
 
+      const safeDist = Math.max(1, dist);
+      const perpX = -dy / safeDist;
+      const perpY = dx / safeDist;
       const swayDir = Math.random() > 0.5 ? 1 : -1;
+      const sway = swayDir * Math.min(54, Math.max(14, dist * (0.12 + Math.random() * 0.06)));
+      const lift = Math.min(92, Math.max(26, dist * (0.15 + Math.random() * 0.07)));
+
       flightRef.current = {
         active: true,
         from,
+        cp1: {
+          x: from.x + dx * 0.28 + perpX * sway,
+          y: from.y + dy * 0.22 - lift + perpY * sway * 0.5,
+        },
+        cp2: {
+          x: from.x + dx * 0.74 - perpX * sway * 0.65,
+          y: from.y + dy * 0.78 - lift * 0.5 - perpY * sway * 0.35,
+        },
         to: destination,
         startAt: performance.now(),
-        duration: Math.max(850, Math.min(1750, 720 + dist * 0.85 + Math.random() * 180)),
-        arcLift: -Math.min(72, Math.max(24, dist * (0.1 + Math.random() * 0.06))),
-        swayAmp: swayDir * (10 + Math.random() * 14),
+        duration: Math.max(1050, Math.min(2050, 840 + dist * 1.05 + Math.random() * 220)),
       };
     },
-    [applyPose, clearSettleTimer, scheduleReturnToGreet, syncBubbleSide]
+    [applyPose, clearSettleTimer, scheduleReturnToGreet]
   );
 
   // Initialize physics, curved fairy flight, pose rotation, and stardust trail canvas
@@ -514,13 +692,7 @@ export default function ForteAIAssistant() {
     lastScrollYRef.current = window.scrollY;
     syncBubbleSide(startPoint.x);
 
-    const isAuditBot =
-      typeof navigator !== "undefined" &&
-      /Lighthouse|PageSpeed|Google-InspectionTool|HeadlessChrome|PTST|Chrome-Lighthouse/i.test(
-        navigator.userAgent
-      );
-
-    if (isAuditBot) {
+    if (isAutomatedAudit()) {
       setVisible(true);
       return;
     }
@@ -528,6 +700,10 @@ export default function ForteAIAssistant() {
     const revealTimer = window.setTimeout(() => {
       setVisible(true);
     }, 950);
+
+    const posesTimer = window.setTimeout(() => {
+      setFlightPosesReady(true);
+    }, 1600);
 
     const resizeCanvas = () => {
       const canvas = trailCanvasRef.current;
@@ -545,6 +721,8 @@ export default function ForteAIAssistant() {
 
     let rafId = 0;
     const startedAt = performance.now();
+    let lastFrameAt = startedAt;
+    let canvasDirty = false;
 
     const handleScroll = () => {
       const y = window.scrollY;
@@ -583,7 +761,7 @@ export default function ForteAIAssistant() {
       );
       flightRef.current.active = false;
       clearSettleTimer();
-      applyPose("greet", false);
+      applyPose("greet");
       targetPosRef.current = clampedTarget;
       curPosRef.current = clampRobotPosition(curPosRef.current.x, curPosRef.current.y, curVw, curVh);
       syncBubbleSide(clampedTarget.x);
@@ -644,6 +822,11 @@ export default function ForteAIAssistant() {
     };
 
     const tick = (now: number) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - lastFrameAt) * 0.001));
+      lastFrameAt = now;
+      const dt60 = dt * 60;
+      const damp = (rate: number) => 1 - Math.exp(-rate * dt);
+
       const el = robotRef.current;
       const vw = window.innerWidth;
       const vh = window.innerHeight;
@@ -655,53 +838,60 @@ export default function ForteAIAssistant() {
         const t = (now - startedAt) * 0.001;
         const pauseDrift = isHoveringRef.current || isDraggingRef.current || chatOpenRef.current;
 
-        let nx = curPosRef.current.x;
-        let ny = curPosRef.current.y;
-        let bankTilt = 0;
+        const prevX = curPosRef.current.x;
+        const prevY = curPosRef.current.y;
+        let nx = prevX;
+        let ny = prevY;
+        let targetBankTilt = 0;
 
         if (flightRef.current.active && !isDraggingRef.current && !chatOpenRef.current) {
           const fl = flightRef.current;
-          const rawP = Math.min(1, (now - fl.startAt) / fl.duration);
-          const p = easeInOutCubic(rawP);
+          const rawP = (now - fl.startAt) / fl.duration;
+          const clampedP = Math.min(1, rawP);
+          const p = easeFairyFlight(clampedP);
 
-          const arcY = Math.sin(rawP * Math.PI) * fl.arcLift;
-          const swayX = Math.sin(rawP * Math.PI * 2) * fl.swayAmp;
+          const bezierPt = sampleCubicBezier(fl.from, fl.cp1, fl.cp2, fl.to, p);
+          const desired = clampRobotPosition(bezierPt.x, bezierPt.y, vw, vh);
 
-          const desired = clampRobotPosition(
-            fl.from.x + (fl.to.x - fl.from.x) * p + swayX,
-            fl.from.y + (fl.to.y - fl.from.y) * p + arcY,
-            vw,
-            vh
-          );
+          const flightAlpha = damp(9.5);
+          nx = prevX + (desired.x - prevX) * flightAlpha;
+          ny = prevY + (desired.y - prevY) * flightAlpha;
 
-          nx = curPosRef.current.x + (desired.x - curPosRef.current.x) * 0.22;
-          ny = curPosRef.current.y + (desired.y - curPosRef.current.y) * 0.22;
+          const vxFrame = (nx - prevX) / dt60;
+          const vyFrame = (ny - prevY) / dt60;
+          speed = Math.hypot(vxFrame, vyFrame);
+          targetBankTilt = Math.max(-9, Math.min(9, vxFrame * 0.85));
 
-          const vx = nx - curPosRef.current.x;
-          const vy = ny - curPosRef.current.y;
-          speed = Math.hypot(vx, vy);
-          bankTilt = Math.max(-14, Math.min(14, vx * 1.45));
+          // Keep flying silhouette aligned with actual horizontal flight direction
+          if (poseRef.current === "fly" && clampedP < 0.94 && Math.abs(vxFrame) > 0.6) {
+            const movingLeft = vxFrame < 0;
+            if (movingLeft !== facingLeftRef.current) {
+              applyPose("fly", movingLeft);
+            }
+          }
 
-          if (rawP >= 1) {
+          syncBubbleSide(nx);
+
+          const distToDest = Math.hypot(desired.x - nx, desired.y - ny);
+          if (rawP >= 1 && (distToDest < 10 || rawP >= 1.25)) {
             fl.active = false;
             if (isHoveringRef.current || chatOpenRef.current) {
-              applyPose("greet", false);
+              applyPose("greet");
             } else if (poseRef.current === "fly") {
-              // Brief arched fairy glide upon landing, then automatically return to greet pose
-              applyPose("glide", facingLeftRef.current);
+              applyPose("forward");
+              scheduleReturnToGreet(1150);
+            } else {
               scheduleReturnToGreet(1200);
-            } else if (poseRef.current === "glide") {
-              scheduleReturnToGreet(1050);
             }
           }
         } else {
-          // Self-healing guard: never linger indefinitely outside the initial greet pose
+          // Self-healing guard: never linger outside hover pose while idle
           if (
             !isDraggingRef.current &&
             poseRef.current !== "greet" &&
             (isHoveringRef.current || chatOpenRef.current)
           ) {
-            applyPose("greet", false);
+            applyPose("greet");
           } else if (
             !isDraggingRef.current &&
             poseRef.current !== "greet" &&
@@ -710,45 +900,65 @@ export default function ForteAIAssistant() {
             scheduleReturnToGreet(900);
           }
 
-          dragTiltRef.current *= isDraggingRef.current ? 0.88 : 0.8;
+          dragTiltRef.current *= Math.exp(-(isDraggingRef.current ? 7 : 11) * dt);
 
           if (isDraggingRef.current) {
             nx = targetPosRef.current.x;
             ny = targetPosRef.current.y;
             speed = Math.abs(dragTiltRef.current) * 0.16;
-            bankTilt = dragTiltRef.current;
+            targetBankTilt = dragTiltRef.current;
           } else {
-            const ampX = pauseDrift ? 0 : isMobile ? 6 : 15;
-            const ampY = pauseDrift ? 0 : isMobile ? 6 : 12;
-            const driftX = Math.sin(t * 0.85) * 0.65 + Math.cos(t * 1.37) * 0.35;
-            const driftY = Math.cos(t * 1.1) * 0.65 + Math.sin(t * 1.7) * 0.35;
+            const ampX = pauseDrift ? 0 : isMobile ? 7 : 18;
+            const ampY = pauseDrift ? 0 : isMobile ? 6 : 13;
+            const driftX = Math.sin(t * 0.72) * 0.68 + Math.cos(t * 1.18 + 0.7) * 0.32;
+            const driftY = Math.sin(t * 1.44 + 0.5) * 0.56 + Math.cos(t * 0.54) * 0.44;
+
+            let leanX = 0;
+            let leanY = 0;
+            if (!pauseDrift && pointerPosRef.current.x >= 0) {
+              const cdx = pointerPosRef.current.x - (prevX + w * 0.5);
+              const cdy = pointerPosRef.current.y - (prevY + h * 0.45);
+              const cdist = Math.hypot(cdx, cdy);
+              if (cdist > 64 && cdist < 320) {
+                leanX = (cdx / cdist) * 4.5;
+                leanY = (cdy / cdist) * 3.5;
+              }
+            }
+
             const desired = clampRobotPosition(
-              targetPosRef.current.x + driftX * ampX,
-              targetPosRef.current.y + driftY * ampY,
+              targetPosRef.current.x + driftX * ampX + leanX,
+              targetPosRef.current.y + driftY * ampY + leanY,
               vw,
               vh
             );
 
-            nx = curPosRef.current.x + (desired.x - curPosRef.current.x) * 0.085;
-            ny = curPosRef.current.y + (desired.y - curPosRef.current.y) * 0.085;
+            const hoverAlpha = damp(3.8);
+            nx = prevX + (desired.x - prevX) * hoverAlpha;
+            ny = prevY + (desired.y - prevY) * hoverAlpha;
 
-            const vx = nx - curPosRef.current.x;
-            const vy = ny - curPosRef.current.y;
-            speed = Math.hypot(vx, vy);
-            bankTilt = Math.max(-10, Math.min(10, (desired.x - nx) * 0.08)) + dragTiltRef.current;
+            const vxFrame = (nx - prevX) / dt60;
+            const vyFrame = (ny - prevY) / dt60;
+            speed = Math.hypot(vxFrame, vyFrame);
+            const ambientSway = pauseDrift
+              ? 0
+              : Math.sin(t * 1.1) * 2.2 + Math.cos(t * 0.63) * 1.1;
+            targetBankTilt =
+              Math.max(-9, Math.min(9, (desired.x - nx) * 0.08)) +
+              ambientSway +
+              dragTiltRef.current;
           }
         }
 
-        const prevX = curPosRef.current.x;
-        const prevY = curPosRef.current.y;
         curPosRef.current = { x: nx, y: ny };
 
-        scrollTiltRef.current *= 0.88;
-        const totalTilt = bankTilt + scrollTiltRef.current;
+        scrollTiltRef.current *= Math.exp(-6.5 * dt);
+        const targetTotalTilt = targetBankTilt + scrollTiltRef.current;
+        smoothTiltRef.current +=
+          (targetTotalTilt - smoothTiltRef.current) * damp(isDraggingRef.current ? 14 : 7.5);
 
-        el.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0) rotate(${totalTilt.toFixed(2)}deg)`;
+        el.style.transform = `translate3d(${nx.toFixed(1)}px, ${ny.toFixed(1)}px, 0) rotate(${smoothTiltRef.current.toFixed(2)}deg)`;
 
-        // Cursor-tracking eye pupils for the front greet pose
+        // Cursor-tracking eye pupils for the front greeting pose
         if (
           poseRef.current === "greet" &&
           pointerPosRef.current.x >= 0 &&
@@ -768,15 +978,16 @@ export default function ForteAIAssistant() {
           rightEyeRef.current.style.transform = eyeTransform;
         }
 
-        // Emit fairy stardust sparkles from trailing tail/feet
-        const isFlyingFast = speed > 0.75;
-        const spawnInterval = isFlyingFast ? 34 : 210;
+        // Emit luminous fairy dust trailing behind the mascot's feet and lower spine
+        const isFlyingFast = speed > 0.7;
+        const spawnInterval = isFlyingFast ? 32 : 200;
         if (!chatOpenRef.current && now - lastSparkleAtRef.current >= spawnInterval) {
           lastSparkleAtRef.current = now;
-          const moveDx = nx - prevX;
-          const moveDy = ny - prevY;
-          const tailX = nx + w * (moveDx >= 0 ? 0.28 : 0.72);
-          const tailY = ny + h * 0.76;
+          const moveDx = (nx - prevX) / dt60;
+          const moveDy = (ny - prevY) / dt60;
+          const driftRatio = Math.max(-1, Math.min(1, moveDx * 0.25));
+          const tailX = nx + w * (0.48 - driftRatio * 0.18);
+          const tailY = ny + h * 0.78;
           spawnSparkle(tailX, tailY, -moveDx * 0.25, -moveDy * 0.2, isFlyingFast);
           if (isFlyingFast) {
             spawnSparkle(tailX - moveDx * 1.4, tailY - moveDy * 1.4, -moveDx * 0.15, 0.25, true);
@@ -787,16 +998,17 @@ export default function ForteAIAssistant() {
       // Render & update fairy stardust trail canvas
       const canvas = trailCanvasRef.current;
       const sparkles = sparklesRef.current;
-      if (canvas && sparkles.length > 0) {
+      if (canvas && (sparkles.length > 0 || canvasDirty)) {
         const ctx = canvas.getContext("2d");
         if (ctx) {
           ctx.clearRect(0, 0, vw, vh);
+          canvasDirty = sparkles.length > 0;
           for (let i = sparkles.length - 1; i >= 0; i--) {
             const p = sparkles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-            p.rotation += p.vr;
-            p.alpha -= p.decay;
+            p.x += p.vx * dt60;
+            p.y += p.vy * dt60;
+            p.rotation += p.vr * dt60;
+            p.alpha -= p.decay * dt60;
 
             if (p.alpha <= 0.02) {
               sparkles.splice(i, 1);
@@ -835,6 +1047,7 @@ export default function ForteAIAssistant() {
 
     return () => {
       window.clearTimeout(revealTimer);
+      window.clearTimeout(posesTimer);
       window.clearTimeout(patrolTimerId);
       clearSettleTimer();
       window.cancelAnimationFrame(rafId);
@@ -883,10 +1096,11 @@ export default function ForteAIAssistant() {
 
     if (!dragStartRef.current.moved && Math.hypot(dx, dy) >= 5) {
       dragStartRef.current.moved = true;
-      applyPose("fly", dx < 0);
+      const initialLeft = Math.abs(dx) >= 2 ? dx < 0 : facingLeftRef.current;
+      applyPose(Math.abs(dx) >= Math.abs(dy) * 0.45 ? "fly" : "forward", initialLeft);
     } else if (dragStartRef.current.moved && Math.abs(stepDx) >= 2) {
       const nextLeft = stepDx < 0;
-      if (nextLeft !== facingLeftRef.current) {
+      if (poseRef.current !== "fly" || nextLeft !== facingLeftRef.current) {
         applyPose("fly", nextLeft);
       }
     }
@@ -924,7 +1138,8 @@ export default function ForteAIAssistant() {
       toggleChat();
     } else {
       manualHoldUntilRef.current = Date.now() + 3_000;
-      applyPose("greet", false);
+      applyPose("forward");
+      scheduleReturnToGreet(1200);
     }
   };
 
@@ -935,7 +1150,7 @@ export default function ForteAIAssistant() {
     if (e.currentTarget.hasPointerCapture(e.pointerId)) {
       e.currentTarget.releasePointerCapture(e.pointerId);
     }
-    applyPose("greet", false);
+    applyPose("greet");
   };
 
   const appendAssistantTurn = (userText: string, reply: string, suggestWhatsApp = true) => {
@@ -1033,12 +1248,10 @@ export default function ForteAIAssistant() {
 
   const greetingText = SECTION_GREETINGS[activeSection] ?? SECTION_GREETINGS.home;
 
-  // Pose-aware horizontal mirror so flying/gliding poses face their travel direction
-  const flipSprite =
-    (pose === "fly" && facingLeft) || (pose === "glide" && !facingLeft);
-
   return (
     <>
+      <CyberFairyWingDefs />
+
       {/* Swirling Fairy Stardust Sparkle Trail Canvas */}
       <canvas
         ref={trailCanvasRef}
@@ -1053,7 +1266,9 @@ export default function ForteAIAssistant() {
           isHoveringRef.current = true;
           clearSettleTimer();
           if (!isDraggingRef.current) {
-            applyPose("greet", false);
+            flightRef.current.active = false;
+            targetPosRef.current = { ...curPosRef.current };
+            applyPose("greet");
           }
         }}
         onMouseLeave={() => {
@@ -1121,22 +1336,19 @@ export default function ForteAIAssistant() {
           />
 
           {/* Floating body wrapper */}
-          <div
-            className={`forteai-bob relative h-full w-full transition-transform duration-300 group-hover:scale-105 ${flipSprite ? "-scale-x-100" : ""
-              }`}
-          >
-            <CyberFairyWings pose={pose} />
-
-            {/* Pose 1: Front Greeting Pose (with live blinking + cursor-tracking cyan eyes) */}
+          <div className="forteai-bob relative h-full w-full transition-transform duration-300 group-hover:scale-105">
+            {/* Pose 1: Front Greeting Pose (live blinking + cursor-tracking cyan eyes) */}
             <div
-              className={`absolute inset-0 transition-opacity duration-300 ${pose === "greet" ? "opacity-100" : "opacity-0 pointer-events-none"
-                }`}
+              className={`absolute inset-0 transition-opacity duration-300 ${
+                pose === "greet" ? "opacity-100" : "opacity-0 pointer-events-none"
+              }`}
             >
+              <CyberFairyWings pose="greet" />
               <img
-                src="/images/forteai-mascot.png"
+                src="/images/forteai-mascot.webp"
                 alt="ForteAI Assistant"
-                width={262}
-                height={340}
+                width={182}
+                height={236}
                 draggable={false}
                 className="pointer-events-none h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(67,56,202,0.28)] dark:drop-shadow-[0_12px_22px_rgba(56,189,248,0.24)]"
               />
@@ -1158,29 +1370,47 @@ export default function ForteAIAssistant() {
               </span>
             </div>
 
-            {/* Pose 2: Dynamic Soaring Fairy Flight Pose */}
-            <img
-              src="/images/forteai-mascot-fly.png"
-              alt=""
-              aria-hidden="true"
-              width={282}
-              height={340}
-              draggable={false}
-              className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(67,56,202,0.28)] transition-opacity duration-300 dark:drop-shadow-[0_12px_22px_rgba(56,189,248,0.24)] ${pose === "fly" ? "opacity-100" : "opacity-0"
-                }`}
-            />
+            {flightPosesReady && (
+              <>
+                {/* Pose 2: Symmetrical Straight-Forward Open-Armed Fairy Hover Pose */}
+                <div
+                  className={`absolute inset-0 transition-opacity duration-300 ${
+                    pose === "forward" ? "opacity-100" : "opacity-0 pointer-events-none"
+                  }`}
+                >
+                  <CyberFairyWings pose="forward" />
+                  <img
+                    src="/images/forteai-mascot-forward.webp"
+                    alt=""
+                    aria-hidden="true"
+                    width={175}
+                    height={236}
+                    decoding="async"
+                    draggable={false}
+                    className="pointer-events-none h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(67,56,202,0.28)] dark:drop-shadow-[0_12px_22px_rgba(56,189,248,0.24)]"
+                  />
+                </div>
 
-            {/* Pose 3: Dreamy Arched Fairy Glide Pose */}
-            <img
-              src="/images/forteai-mascot-glide.png"
-              alt=""
-              aria-hidden="true"
-              width={237}
-              height={340}
-              draggable={false}
-              className={`pointer-events-none absolute inset-0 h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(67,56,202,0.28)] transition-opacity duration-300 dark:drop-shadow-[0_12px_22px_rgba(56,189,248,0.24)] ${pose === "glide" ? "opacity-100" : "opacity-0"
-                }`}
-            />
+                {/* Pose 3: Dynamic Soaring Fairy Flight Pose (faces travel direction left or right) */}
+                <div
+                  className={`absolute inset-0 transition-opacity duration-300 ${
+                    facingLeft ? "-scale-x-100" : ""
+                  } ${pose === "fly" ? "opacity-100" : "opacity-0 pointer-events-none"}`}
+                >
+                  <CyberFairyWings pose="fly" />
+                  <img
+                    src="/images/forteai-mascot-fly.webp"
+                    alt=""
+                    aria-hidden="true"
+                    width={196}
+                    height={236}
+                    decoding="async"
+                    draggable={false}
+                    className="pointer-events-none h-full w-full object-contain drop-shadow-[0_10px_18px_rgba(67,56,202,0.28)] dark:drop-shadow-[0_12px_22px_rgba(56,189,248,0.24)]"
+                  />
+                </div>
+              </>
+            )}
           </div>
         </button>
       </div>

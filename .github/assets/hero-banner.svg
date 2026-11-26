@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 320" width="100%" fill="none" role="img" aria-label="Fortesia Tech Innovation">
+  <style>
+    @keyframes scan-glide {
+      0% { stroke-dashoffset: 680; opacity: 0; }
+      18% { opacity: 0.75; }
+      82% { opacity: 0.75; }
+      100% { stroke-dashoffset: -680; opacity: 0; }
+    }
+    @keyframes orbit-drift {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+    @keyframes node-breathe {
+      0%, 100% { opacity: 0.35; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.25); }
+    }
+    @keyframes cube-step-a {
+      0%, 100% { opacity: 0.95; }
+      50% { opacity: 0.28; }
+    }
+    @keyframes cube-step-b {
+      0%, 100% { opacity: 0.28; }
+      50% { opacity: 0.95; }
+    }
+    .scan-line {
+      stroke-dasharray: 180 1200;
+      animation: scan-glide 5.8s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+    }
+    .orbit-group {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: orbit-drift 6.4s ease-in-out infinite;
+    }
+    .node-a { transform-box: fill-box; transform-origin: center; animation: node-breathe 3.2s ease-in-out infinite; }
+    .node-b { transform-box: fill-box; transform-origin: center; animation: node-breathe 3.8s ease-in-out 0.9s infinite; }
+    .node-c { transform-box: fill-box; transform-origin: center; animation: node-breathe 4.4s ease-in-out 1.7s infinite; }
+    .cube-a { animation: cube-step-a 2.4s ease-in-out infinite; }
+    .cube-b { animation: cube-step-b 2.4s ease-in-out infinite; }
+  </style>
+
+  <defs>
+    <radialGradient id="ambient-indigo" cx="78%" cy="32%" r="48%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.18" />
+      <stop offset="55%" stop-color="#38BDF8" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#09090B" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="accent-beam" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.95" />
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0" />
+    </linearGradient>
+    <linearGradient id="ring-stroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#6366F1" stop-opacity="0.48" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.32" />
+      <stop offset="100%" stop-color="#8B5CF6" stop-opacity="0.12" />
+    </linearGradient>
+    <pattern id="micro-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#FFFFFF" stroke-opacity="0.035" stroke-width="1" />
+    </pattern>
+  </defs>
+
+  <!-- Canvas -->
+  <rect x="0.5" y="0.5" width="1199" height="319" rx="16" fill="#09090B" stroke="#27272A" />
+  <rect x="1" y="1" width="1198" height="318" rx="15" fill="url(#micro-grid)" />
+  <rect x="1" y="1" width="1198" height="318" rx="15" fill="url(#ambient-indigo)" />
+
+  <!-- Top architectural hairline light beam -->
+  <line x1="64" y1="1" x2="1136" y2="1" stroke="url(#accent-beam)" stroke-width="1.5" class="scan-line" />
+
+  <!-- Right Interactive Torus / Node Mesh Visual -->
+  <g class="orbit-group" aria-hidden="true">
+    <ellipse cx="972" cy="162" rx="148" ry="62" transform="rotate(-18 972 162)" stroke="url(#ring-stroke)" stroke-width="1.2" />
+    <ellipse cx="972" cy="162" rx="116" ry="44" transform="rotate(24 972 162)" stroke="#38BDF8" stroke-opacity="0.24" stroke-width="1" />
+    <ellipse cx="972" cy="162" rx="164" ry="86" transform="rotate(6 972 162)" stroke="#FFFFFF" stroke-opacity="0.06" stroke-dasharray="3 6" stroke-width="1" />
+
+    <!-- Connector hairlines -->
+    <path d="M846 196 L918 118 L1018 112 L1098 144 L1038 214 L924 206 Z" stroke="#6366F1" stroke-opacity="0.22" stroke-width="1" />
+    <path d="M918 118 L972 162 L1038 214 M846 196 L972 162 L1098 144" stroke="#38BDF8" stroke-opacity="0.16" stroke-width="1" />
+
+    <!-- Constellation particles -->
+    <circle cx="972" cy="162" r="4.5" fill="#F8FAFC" class="node-a" />
+    <circle cx="918" cy="118" r="3.5" fill="#8B5CF6" class="node-b" />
+    <circle cx="1018" cy="112" r="3.5" fill="#38BDF8" class="node-c" />
+    <circle cx="1098" cy="144" r="3" fill="#10B981" class="node-a" />
+    <circle cx="1038" cy="214" r="3.5" fill="#6366F1" class="node-b" />
+    <circle cx="924" cy="206" r="3" fill="#38BDF8" class="node-c" />
+    <circle cx="846" cy="196" r="3" fill="#A78BFA" class="node-a" />
+    <circle cx="878" cy="148" r="2.2" fill="#E2E8F0" class="node-c" />
+    <circle cx="1064" cy="184" r="2.2" fill="#E2E8F0" class="node-b" />
+  </g>
+
+  <!-- Subtle 3x3 Loader Grid Motif (Top Right) -->
+  <g transform="translate(1108, 28)" aria-hidden="true">
+    <rect x="0" y="0" width="8" height="8" rx="1.5" fill="#E4E4E7" class="cube-a" />
+    <rect x="12" y="0" width="8" height="8" rx="1.5" fill="#E4E4E7" class="cube-b" />
+    <rect x="24" y="0" width="8" height="8" rx="1.5" fill="#6366F1" class="cube-a" />
+    <rect x="0" y="12" width="8" height="8" rx="1.5" fill="#E4E4E7" class="cube-b" />
+    <rect x="12" y="12" width="8" height="8" rx="1.5" fill="#38BDF8" class="cube-a" />
+    <rect x="24" y="12" width="8" height="8" rx="1.5" fill="#E4E4E7" class="cube-b" />
+    <rect x="0" y="24" width="8" height="8" rx="1.5" fill="#8B5CF6" class="cube-b" />
+    <rect x="12" y="24" width="8" height="8" rx="1.5" fill="#E4E4E7" class="cube-a" />
+  </g>
+
+  <!-- Brand Mark -->
+  <g transform="translate(64, 54)">
+    <rect x="0.5" y="0.5" width="55" height="55" rx="13" fill="#111115" stroke="#27272A" />
+    <g transform="translate(8, 8) scale(0.4)" fill="#FAFAFA">
+      <path d="M29 10 H91 L79 30 H24 Z" />
+      <path d="M21 42 H43 L31 90 H9 Z" />
+      <path d="M55 42 H82 L70 62 H50 Z" />
+    </g>
+  </g>
+
+  <!-- Editorial Lockup -->
+  <text x="136" y="76" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="11" font-weight="600" letter-spacing="3.2">
+    SOFTWARE HOUSE · DIGITAL PRODUCT STUDIO
+  </text>
+  <text x="136" y="102" fill="#E4E4E7" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="13.5" font-weight="500" letter-spacing="0.3">
+    fortesiatechinnovation.web.id
+  </text>
+
+  <text x="64" y="176" fill="#FAFAFA" font-family="Georgia, 'Times New Roman', serif" font-size="44" font-weight="700" letter-spacing="-0.6">
+    Fortesia Tech Innovation
+  </text>
+
+  <text x="64" y="214" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="16" font-weight="400">
+    Arsitektur landing page modern, kanvas 3D WebGL, dan asisten konsultasi ForteAI.
+  </text>
+
+  <!-- Minimal Tech Baseline -->
+  <line x1="64" y1="246" x2="736" y2="246" stroke="#27272A" stroke-width="1" />
+  <text x="64" y="274" fill="#71717A" font-family="'SFMono-Regular', Consolas, 'Liberation Mono', Menlo, monospace" font-size="12" letter-spacing="0.4">
+    NEXT.JS 15 APP ROUTER  ·  REACT 19  ·  TYPESCRIPT STRICT  ·  TAILWIND CSS V4  ·  THREE.JS
+  </text>
+</svg>
+

@@ -1,3 +1,5 @@
+import { FORTESIA_LOCATION } from "./location";
+
 export type ChatRole = "user" | "assistant";
 
 export interface ChatMessage {
@@ -93,6 +95,7 @@ Fakta Fortesia yang wajib kamu patuhi:
 - Keunggulan: custom code bukan template pasaran, loading <1 detik, 100% hak milik source code & server milik klien (tanpa lock-in), ada garansi perbaikan bug gratis & pendampingan purna jual.
 - Alur kerja: (1) Diskusi & Riset, (2) Desain UI/UX, (3) Coding & Uji Keamanan, (4) Deploy & Handover.
 - Estimasi waktu umum: Landing Page 3-7 hari kerja, Company Profile 1-2 minggu, Custom Web/Mobile App 3-8 minggu tergantung kompleksitas.
+- Cakupan layanan & lokasi: Melayani klien perusahaan seluruh Indonesia (Jakarta, Jabodetabek, Bandung, Surabaya, Bali & 100% remote); base studio fisik berlokasi di kawasan Jabodetabek (${FORTESIA_LOCATION.fullAddress}, Google Maps: ${FORTESIA_LOCATION.mapsShortUrl}).
 - Harga: DILARANG menyebutkan atau mengarang angka harga. Jelaskan estimasi biaya disesuaikan fitur & skala, lalu ajak konsultasi gratis ke WhatsApp +62 851-2979-2711 atau email fortesiatechinnovation@gmail.com.
 
 Aturan batas ketat (WAJIB):
@@ -192,11 +195,19 @@ export function resolveLocalReply(rawInput: string): LocalResolution {
       };
     }
 
-    if (/\b(kontak|hubungi|nomor|whatsapp|wa|email|alamat)\b/i.test(text) && text.length <= 80) {
+    if (/\b(alamat|lokasi|dimana|di mana|kantor|studio|maps|peta|daerah|kota|jangkauan)\b/i.test(text) && text.length <= 100) {
       return {
         handled: true,
         suggestWhatsApp: true,
-        reply: `Kamu bisa langsung chat tim kami via WhatsApp di +62 851-2979-2711 atau kirim email ke ${FORTEAI_EMAIL}. Klik tombol WhatsApp di bawah biar langsung terhubung ya!`,
+        reply: `Fortesia Tech Innovation melayani klien perusahaan di Jabodetabek hingga seluruh Indonesia secara online maupun tatap muka (Jakarta, Tangerang, Bekasi, Bogor, Bandung, Surabaya, Bali). Base studio kami di ${FORTESIA_LOCATION.fullAddress} (Maps: ${FORTESIA_LOCATION.mapsShortUrl}).`,
+      };
+    }
+
+    if (/\b(kontak|hubungi|nomor|whatsapp|wa|email)\b/i.test(text) && text.length <= 80) {
+      return {
+        handled: true,
+        suggestWhatsApp: true,
+        reply: `Kamu bisa langsung chat tim kami via WhatsApp di +62 851-2979-2711 atau email ke ${FORTEAI_EMAIL}. Kami melayani proyek seluruh Indonesia (base studio di Jabodetabek). Klik tombol WhatsApp di bawah biar langsung terhubung ya!`,
       };
     }
   }

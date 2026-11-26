@@ -16,6 +16,8 @@ const inter = localFont({
   display: "swap",
   weight: "300 800",
   style: "normal",
+  preload: true,
+  adjustFontFallback: "Arial",
 });
 
 const playfair = localFont({
@@ -24,6 +26,8 @@ const playfair = localFont({
   display: "swap",
   weight: "600 800",
   style: "normal",
+  preload: true,
+  adjustFontFallback: "Times New Roman",
 });
 
 export const metadata: Metadata = {
@@ -33,17 +37,23 @@ export const metadata: Metadata = {
     "Software house & partner rekayasa digital terpercaya di Indonesia. Jasa pembuatan website perusahaan, landing page konversi tinggi, aplikasi mobile Android/iOS, custom web app, dan optimasi SEO bergaransi. Cepat, aman, dan konsultasi gratis via WhatsApp +62 851-2979-2711.",
   keywords: [
     "jasa pembuatan website",
+    "software house indonesia",
+    "jasa pembuatan website jakarta",
+    "jasa web developer jabodetabek",
     "jasa bikin landing page",
     "jasa pembuatan aplikasi mobile android ios",
     "jasa web app custom",
-    "software house indonesia",
     "jasa seo indonesia",
     "jasa company profile perusahaan",
-    "jasa web developer jakarta",
-    "jasa bikin web surabaya bandung",
+    "jasa bikin web surabaya bandung bali",
+    "jasa pembuatan website depok",
+    "software house depok jabodetabek",
   ],
   alternates: {
     canonical: "/",
+    languages: {
+      "id-ID": "https://fortesiatechinnovation.web.id",
+    },
   },
   openGraph: {
     title: "Fortesia Tech Innovation | Jasa Pembuatan Website, Web App & Mobile App Indonesia",

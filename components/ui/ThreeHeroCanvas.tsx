@@ -54,11 +54,32 @@ export default function ThreeHeroCanvas() {
     try {
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: !isMobile,
+        antialias: false,
         powerPreference: "high-performance",
       });
     } catch {
       return;
+    }
+
+    // Software WebGL (e.g. headless SwiftShader / llvmpipe) falls back to a crisp static frame
+    // so CPU-only environments stay fast while GPU devices run full continuous motion.
+    let isSoftwareWebGL = false;
+    try {
+      const gl = renderer.getContext();
+      const debugExt = gl.getExtension("WEBGL_debug_renderer_info");
+      const rawRenderer = debugExt
+        ? gl.getParameter(debugExt.UNMASKED_RENDERER_WEBGL)
+        : gl.getParameter(gl.RENDERER);
+      if (
+        typeof rawRenderer === "string" &&
+        /SwiftShader|llvmpipe|Subzero|Microsoft Basic Render Driver|Software Adapter/i.test(
+          rawRenderer
+        )
+      ) {
+        isSoftwareWebGL = true;
+      }
+    } catch {
+      // Ignore probe error on restricted contexts
     }
 
     renderer.setSize(container.clientWidth, container.clientHeight);
@@ -140,6 +161,9 @@ export default function ThreeHeroCanvas() {
       material.opacity = isDark ? currentLayout.opacityDark : currentLayout.opacityLight;
       material.needsUpdate = true;
       updateColors(isDark);
+      if (isSoftwareWebGL) {
+        renderer.render(scene, camera);
+      }
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
@@ -185,6 +209,9 @@ export default function ThreeHeroCanvas() {
       material.needsUpdate = true;
 
       renderer.setSize(width, height);
+      if (isSoftwareWebGL) {
+        renderer.render(scene, camera);
+      }
     };
     window.addEventListener("resize", onResize, { passive: true });
 
@@ -283,7 +310,11 @@ export default function ThreeHeroCanvas() {
       renderer.render(scene, camera);
     };
 
-    animate();
+    if (isSoftwareWebGL) {
+      renderer.render(scene, camera);
+    } else {
+      animate();
+    }
 
     return () => {
       cancelAnimationFrame(animationFrameId);

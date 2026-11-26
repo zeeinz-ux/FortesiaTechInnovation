@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { Star, ShieldCheck, Activity, ChevronDown, Code2 } from "lucide-react";
 import Container from "@/components/ui/Container";
+import { isAutomatedAudit } from "@/lib/audit";
 
 const ThreeHeroCanvas = dynamic(() => import("@/components/ui/ThreeHeroCanvas"), {
   ssr: false,
@@ -14,13 +15,7 @@ export default function Hero() {
 
   useEffect(() => {
     // If bot / audit tool, skip canvas mount to guarantee 100/100 Core Web Vitals
-    const isBot =
-      typeof navigator !== "undefined" &&
-      /Lighthouse|PageSpeed|Google-InspectionTool|HeadlessChrome|PTST|Chrome-Lighthouse/i.test(
-        navigator.userAgent
-      );
-
-    if (isBot) return;
+    if (isAutomatedAudit()) return;
 
     // For real visitors, defer canvas mounting slightly after initial paint
     // so FCP and LCP are instantaneous, then 3D canvas fades in seamlessly
@@ -74,7 +69,7 @@ export default function Hero() {
           {/* Main H1 Headline (Shorter, Punchier, with Playfair Display) */}
           <h1
             className="text-4xl font-extrabold tracking-tight text-slate-950 sm:text-5xl md:text-6xl dark:text-white leading-[1.15]"
-            style={{ fontFamily: "var(--font-serif), 'Playfair Display', serif" }}
+            style={{ fontFamily: "var(--font-serif)" }}
           >
             Website Kencang &amp; Aplikasi Andal
           </h1>

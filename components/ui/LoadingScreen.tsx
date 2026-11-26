@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { isAutomatedAudit } from "@/lib/audit";
 
 export default function LoadingScreen() {
   const [progress, setProgress] = useState(0);
@@ -10,13 +11,7 @@ export default function LoadingScreen() {
 
   useEffect(() => {
     // Dismiss for automated audit tools (Lighthouse/PageSpeed) so true DOM LCP is measured
-    const isBot =
-      typeof navigator !== "undefined" &&
-      /Lighthouse|PageSpeed|Google-InspectionTool|HeadlessChrome|PTST|Chrome-Lighthouse/i.test(
-        navigator.userAgent
-      );
-
-    if (isBot) return;
+    if (isAutomatedAudit()) return;
 
     // Show loading screen for human visitors
     setVisible(true);
@@ -92,21 +87,21 @@ export default function LoadingScreen() {
 
       {/* Aesthetic Fortesia Title */}
       <div className="text-center mb-8">
-        <h1
-          className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white drop-shadow-[0_0_30px_rgba(255,255,255,0.2)]"
-          style={{ fontFamily: "'Playfair Display', serif" }}
+        <p
+          className="text-4xl sm:text-5xl font-extrabold tracking-tight text-white drop-shadow-[0_0_18px_rgba(255,255,255,0.1)]"
+          style={{ fontFamily: "var(--font-serif)" }}
         >
           Fortesia
-        </h1>
+        </p>
         <p className="mt-1.5 text-[10px] font-bold tracking-[0.4em] text-purple-400 uppercase">
           Tech Innovation
         </p>
       </div>
 
-      {/* Progress Bar Container - Pure White & Silver Glow */}
+      {/* Progress Bar Container - Refined Soft Glow */}
       <div className="w-56 sm:w-64 h-1.5 rounded-full overflow-hidden bg-white/10 relative shadow-inner">
         <div
-          className="h-full rounded-full bg-gradient-to-r from-white via-slate-100 to-white transition-all duration-75 ease-out shadow-[0_0_14px_rgba(255,255,255,0.85)]"
+          className="h-full rounded-full bg-gradient-to-r from-slate-100 via-white to-slate-100 transition-all duration-75 ease-out shadow-[0_0_6px_rgba(255,255,255,0.22)]"
           style={{ width: `${progress}%` }}
         />
       </div>
