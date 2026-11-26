@@ -27,7 +27,7 @@ const playfair = localFont({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://fortesiatech.com"),
+  metadataBase: new URL("https://fortesiatechinnovation.web.id"),
   title: "Fortesia Tech Innovation | Jasa Pembuatan Website, Web App, Mobile App & SEO Indonesia",
   description:
     "Software house & partner rekayasa digital terpercaya di Indonesia. Jasa pembuatan website perusahaan, landing page konversi tinggi, aplikasi mobile Android/iOS, custom web app, dan optimasi SEO bergaransi. Cepat, aman, dan konsultasi gratis via WhatsApp +62 851-2979-2711.",
@@ -49,7 +49,7 @@ export const metadata: Metadata = {
     title: "Fortesia Tech Innovation | Jasa Pembuatan Website, Web App & Mobile App Indonesia",
     description:
       "Bangun website kencang, aplikasi mobile, dan sistem digital berkinerja tinggi bersama Fortesia Tech Innovation. Konsultasi WhatsApp +62 851-2979-2711.",
-    url: "https://fortesiatech.com",
+    url: "https://fortesiatechinnovation.web.id",
     siteName: "Fortesia Tech Innovation",
     locale: "id_ID",
     type: "website",

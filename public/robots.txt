@@ -2,5 +2,5 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://fortesiatech.com/sitemap.xml
+Sitemap: https://fortesiatechinnovation.web.id/sitemap.xml
 

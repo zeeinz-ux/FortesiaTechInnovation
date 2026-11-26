@@ -19,18 +19,18 @@ export default function ThreeHeroCanvas() {
     const getLayoutParams = (width: number, height: number) => {
       const aspect = width / Math.max(1, height);
       const isNarrow = aspect < 1.05;
+      // Frame the full ~3.06-unit TorusKnot bounding radius to fill the hero focal area
+      // without clipping past the navbar or bottom edge at any rotation angle.
       const cameraZ = isNarrow
-        ? Math.min(7.6, Math.max(4.8, 4.95 / Math.sqrt(Math.max(0.4, aspect))))
-        : 4.8;
-      // Scale world point size with camera distance so particles keep desktop sharpness on mobile
-      const pointSize = isNarrow
-        ? Number((0.0215 * (cameraZ / 4.8)).toFixed(4))
-        : 0.021;
+        ? Math.min(9.0, Math.max(5.65, 5.8 / Math.sqrt(Math.max(0.38, aspect))))
+        : 5.65;
+      // Scale world point size with camera distance so particles keep identical visual sharpness
+      const pointSize = Number(((isNarrow ? 0.0215 : 0.021) * (cameraZ / 4.8)).toFixed(4));
       return {
         aspect,
         isNarrow,
         cameraZ,
-        knotY: isNarrow ? 0.3 : 0,
+        knotY: isNarrow ? 0.25 : -0.15,
         pointSize,
         opacityDark: isNarrow ? 0.78 : 0.75,
         opacityLight: isNarrow ? 0.58 : 0.52,

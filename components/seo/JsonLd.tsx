@@ -6,10 +6,10 @@ export default function JsonLd() {
     "@graph": [
       {
         "@type": "Organization",
-        "@id": "https://fortesiatech.com/#organization",
+        "@id": "https://fortesiatechinnovation.web.id/#organization",
         "name": "Fortesia Tech Innovation",
-        "url": "https://fortesiatech.com/",
-        "logo": "https://fortesiatech.com/logo.svg",
+        "url": "https://fortesiatechinnovation.web.id/",
+        "logo": "https://fortesiatechinnovation.web.id/logo.svg",
         "description":
           "Software house dan partner rekayasa perangkat lunak terpercaya di Indonesia: jasa pembuatan website perusahaan, landing page konversi tinggi, web app kustom, aplikasi mobile Android & iOS, dan optimasi SEO.",
         "telephone": "+6285129792711",
@@ -24,10 +24,10 @@ export default function JsonLd() {
       },
       {
         "@type": "ProfessionalService",
-        "@id": "https://fortesiatech.com/#service",
+        "@id": "https://fortesiatechinnovation.web.id/#service",
         "name": "Fortesia Tech Innovation - Jasa Pembuatan Website & Software House",
-        "url": "https://fortesiatech.com/",
-        "image": "https://fortesiatech.com/logo.svg",
+        "url": "https://fortesiatechinnovation.web.id/",
+        "image": "https://fortesiatechinnovation.web.id/logo.svg",
         "priceRange": "$$",
         "telephone": "+6285129792711",
         "address": {
@@ -85,7 +85,7 @@ export default function JsonLd() {
       },
       {
         "@type": "FAQPage",
-        "@id": "https://fortesiatech.com/#faq",
+        "@id": "https://fortesiatechinnovation.web.id/#faq",
         "mainEntity": [
           {
             "@type": "Question",
