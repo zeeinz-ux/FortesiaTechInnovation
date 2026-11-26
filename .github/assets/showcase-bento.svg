@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" fill="none" role="img" aria-label="Fitur Rekayasa Performa Fortesia Tech Innovation">
+  <style>
+    @keyframes bar-wave {
+      0%, 100% { transform: scaleY(0.5); opacity: 0.45; }
+      50% { transform: scaleY(1); opacity: 1; }
+    }
+    @keyframes arc-draw {
+      0% { stroke-dashoffset: 112; }
+      50% { stroke-dashoffset: 18; }
+      100% { stroke-dashoffset: 112; }
+    }
+    @keyframes radar-ping {
+      0% { r: 6; opacity: 0.85; }
+      100% { r: 30; opacity: 0; }
+    }
+    @keyframes toggle-slide {
+      0%, 40% { transform: translateX(0px); fill: #FBBF24; }
+      50%, 90% { transform: translateX(26px); fill: #38BDF8; }
+      100% { transform: translateX(0px); fill: #FBBF24; }
+    }
+    .w1 { transform-box: fill-box; transform-origin: bottom; animation: bar-wave 1.8s ease-in-out infinite; }
+    .w2 { transform-box: fill-box; transform-origin: bottom; animation: bar-wave 1.8s ease-in-out 0.25s infinite; }
+    .w3 { transform-box: fill-box; transform-origin: bottom; animation: bar-wave 1.8s ease-in-out 0.5s infinite; }
+    .w4 { transform-box: fill-box; transform-origin: bottom; animation: bar-wave 1.8s ease-in-out 0.75s infinite; }
+    .cache-ring { stroke-dasharray: 112; animation: arc-draw 5s ease-in-out infinite; }
+    .ping-1 { animation: radar-ping 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) infinite; }
+    .ping-2 { animation: radar-ping 2.6s cubic-bezier(0.2, 0.7, 0.3, 1) 1.3s infinite; }
+    .theme-knob { animation: toggle-slide 4.8s ease-in-out infinite; }
+  </style>
+
+  <!-- Unified 2x2 Divided Editorial Grid (Clean 1px inner partitions, zero nested card bloat) -->
+  <rect x="0.5" y="0.5" width="1199" height="339" rx="16" fill="#09090B" stroke="#27272A" />
+  <line x1="600" y1="24" x2="600" y2="316" stroke="#27272A" stroke-width="1" />
+  <line x1="28" y1="170" x2="1172" y2="170" stroke="#27272A" stroke-width="1" />
+
+  <!-- Cell 1: Top-Left · Three.js Adaptive Rendering -->
+  <g transform="translate(40, 32)">
+    <text x="0" y="16" fill="#38BDF8" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" letter-spacing="1.6">
+      01 · ADAPTIVE WEBGL ENGINE
+    </text>
+    <text x="0" y="48" fill="#FAFAFA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="600">
+      ThreeHeroCanvas Terkontrol
+    </text>
+    <text x="0" y="76" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">
+      FPS dibatasi, loop animasi jeda saat offscreen,
+    </text>
+    <text x="0" y="97" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">
+      dan frame statis otomatis pada Software WebGL.
+    </text>
+
+    <!-- Animated WebGL Frame Cadence Visualizer -->
+    <g transform="translate(430, 26)" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="88" height="66" rx="10" fill="#111116" stroke="#27272A" />
+      <rect x="16" y="22" width="8" height="28" rx="3" fill="#6366F1" class="w1" />
+      <rect x="30" y="16" width="8" height="34" rx="3" fill="#38BDF8" class="w2" />
+      <rect x="44" y="20" width="8" height="30" rx="3" fill="#8B5CF6" class="w3" />
+      <rect x="58" y="26" width="8" height="24" rx="3" fill="#10B981" class="w4" />
+    </g>
+  </g>
+
+  <!-- Cell 2: Top-Right · Self-Hosted Fonts & Icons -->
+  <g transform="translate(640, 32)">
+    <text x="0" y="16" fill="#A78BFA" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" letter-spacing="1.6">
+      02 · ZERO THIRD-PARTY CDN
+    </text>
+    <text x="0" y="48" fill="#FAFAFA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="600">
+      Aset SVG &amp; Font Lokal
+    </text>
+    <text x="0" y="76" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">
+      Variabel WOFF2 lokal plus ikon SVG self-hosted
+    </text>
+    <text x="0" y="97" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">
+      dengan header Cache-Control immutable 1 tahun.
+    </text>
+
+    <!-- Animated Cache Ring & Serif Glyph -->
+    <g transform="translate(432, 26)" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="88" height="66" rx="10" fill="#111116" stroke="#27272A" />
+      <circle cx="44" cy="33" r="18" stroke="#27272A" stroke-width="3" />
+      <circle cx="44" cy="33" r="18" stroke="#A78BFA" stroke-width="3" stroke-linecap="round" transform="rotate(-90 44 33)" class="cache-ring" />
+      <text x="44" y="38" text-anchor="middle" fill="#FAFAFA" font-family="Georgia, serif" font-size="14" font-weight="700">
+        Aa
+      </text>
+    </g>
+  </g>
+
+  <!-- Cell 3: Bottom-Left · Lazy Maps & Structured SEO -->
+  <g transform="translate(40, 198)">
+    <text x="0" y="16" fill="#10B981" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" letter-spacing="1.6">
+      03 · LAZY EMBED &amp; LOCAL SEO
+    </text>
+    <text x="0" y="48" fill="#FAFAFA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="600">
+      Peta Lokasi &amp; Schema Terpusat
+    </text>
+    <text x="0" y="76" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">
+      Embed peta dimuat lazy via IntersectionObserver,
+    </text>
+    <text x="0" y="97" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">
+      sinkron terpusat dari lib/location.ts &amp; JsonLd.
+    </text>
+
+    <!-- Animated Location Ping Radar -->
+    <g transform="translate(430, 24)" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="88" height="66" rx="10" fill="#111116" stroke="#27272A" />
+      <circle cx="44" cy="33" r="10" stroke="#10B981" stroke-width="1.4" class="ping-1" />
+      <circle cx="44" cy="33" r="10" stroke="#10B981" stroke-width="1.2" class="ping-2" />
+      <circle cx="44" cy="33" r="4.5" fill="#10B981" />
+    </g>
+  </g>
+
+  <!-- Cell 4: Bottom-Right · Zero-FOUC Theme & WebP Mascot -->
+  <g transform="translate(640, 198)">
+    <text x="0" y="16" fill="#6366F1" font-family="'SFMono-Regular', Consolas, Menlo, monospace" font-size="11" letter-spacing="1.6">
+      04 · SMOOTH UI &amp; WEBP SPRITES
+    </text>
+    <text x="0" y="48" fill="#FAFAFA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="20" font-weight="600">
+      Tema Tanpa Flash &amp; Maskot WebP
+    </text>
+    <text x="0" y="76" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">
+      Inisialisasi class tema sebelum paint pertama,
+    </text>
+    <text x="0" y="97" fill="#A1A1AA" font-family="Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13.5">
+      sprite WebP (~13 KiB), dan helper lib/audit.ts.
+    </text>
+
+    <!-- Animated Minimal Theme Switcher -->
+    <g transform="translate(432, 24)" aria-hidden="true">
+      <rect x="0.5" y="0.5" width="88" height="66" rx="10" fill="#111116" stroke="#27272A" />
+      <rect x="16" y="21" width="56" height="24" rx="12" fill="#1E1E28" stroke="#3F3F46" />
+      <circle cx="31" cy="33" r="7.5" fill="#FBBF24" class="theme-knob" />
+    </g>
+  </g>
+</svg>

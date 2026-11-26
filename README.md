@@ -1,7 +1,15 @@
 <p align="center">
   <a href="https://fortesiatechinnovation.web.id">
-    <img src="./.github/assets/hero-banner.svg" alt="Fortesia Tech Innovation — Software House &amp; Digital Product Studio" width="100%" />
+    <img src="./.github/assets/hero-banner.svg" alt="Fortesia Tech Innovation | Software House &amp; Digital Product Studio" width="100%" />
   </a>
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/badge/Next.js_15-09090B?style=flat-square&amp;logo=nextdotjs&amp;logoColor=white" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/React_19-09090B?style=flat-square&amp;logo=react&amp;logoColor=38BDF8" alt="React 19" />
+  <img src="https://img.shields.io/badge/TypeScript-09090B?style=flat-square&amp;logo=typescript&amp;logoColor=6366F1" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS_v4-09090B?style=flat-square&amp;logo=tailwindcss&amp;logoColor=38BDF8" alt="Tailwind CSS v4" />
+  <img src="https://img.shields.io/badge/Three.js-09090B?style=flat-square&amp;logo=threedotjs&amp;logoColor=white" alt="Three.js" />
 </p>
 
 <p align="center">
@@ -12,55 +20,71 @@
   <a href="mailto:fortesiatechinnovation@gmail.com">Email Studio</a>
 </p>
 
-Codebase situs resmi [**Fortesia Tech Innovation**](https://fortesiatechinnovation.web.id) — *software house* dan studio produk digital untuk pengembangan website bisnis, landing page konversi tinggi, aplikasi web custom, serta sistem otomasi di Jabodetabek dan seluruh Indonesia.
+Repositori resmi situs web [**Fortesia Tech Innovation**](https://fortesiatechinnovation.web.id), *software house* dan studio produk digital untuk pengembangan website perusahaan, landing page konversi tinggi, aplikasi web custom, serta sistem otomasi bisnis di Jabodetabek dan seluruh Indonesia.
 
----
+<p align="center">
+  <img src="./.github/assets/divider-pulse.svg" alt="" width="100%" />
+</p>
 
-## Ringkasan Arsitektur
+## Rekayasa Antarmuka &amp; Performa
 
-Seluruh halaman dirancang sebagai aplikasi tunggal **Next.js 15 App Router** dengan fokus pada kejelasan visual, performa render di perangkat desktop maupun mobile, serta jalur konsultasi langsung ke WhatsApp.
+<p align="center">
+  <img src="./.github/assets/showcase-bento.svg" alt="Empat Pilar Rekayasa UI dan Performa Fortesia" width="100%" />
+</p>
 
-| Lapisan | Teknologi &amp; Pendekatan | Referensi |
+| Lapisan | Teknologi &amp; Pendekatan | Sumber |
 | :--- | :--- | :--- |
 | **Core Framework** | Next.js 15 (App Router), React 19, TypeScript `strict` | [`app/layout.tsx`](./app/layout.tsx) |
-| **Desain &amp; Tema** | Tailwind CSS v4, variabel CSS light/dark tanpa flash (`@custom-variant dark`) | [`app/globals.css`](./app/globals.css) |
-| **Tipografi Lokal** | Self-hosted variable WOFF2 (`Inter` &amp; `Playfair Display`) tanpa request eksternal | [`app/fonts/`](./app/fonts/) |
-| **Kanvas 3D WebGL** | Partikel Three.js *TorusKnot* adaptif dengan fallback frame statis untuk Software WebGL | [`ThreeHeroCanvas.tsx`](./components/ui/ThreeHeroCanvas.tsx) |
-| **Asisten ForteAI** | Maskot WebP interaktif + panel konsultasi bertingkat dengan fallback lokal | [`ForteAIAssistant.tsx`](./components/ui/ForteAIAssistant.tsx) |
-| **SEO &amp; Lokasi** | Schema.org JSON-LD (`Organization`, `ProfessionalService`, `FAQPage`) + sinkronisasi lokasi terpusat | [`JsonLd.tsx`](./components/seo/JsonLd.tsx) |
+| **Tema &amp; Styling** | Tailwind CSS v4, token light/dark tanpa flash (`@custom-variant dark`) | [`app/globals.css`](./app/globals.css) |
+| **Tipografi Lokal** | Self-hosted variable WOFF2 (`Inter` &amp; `Playfair Display`) | [`app/fonts/`](./app/fonts/) |
+| **Kanvas 3D WebGL** | Partikel Three.js *TorusKnot* adaptif dengan fallback frame statis | [`ThreeHeroCanvas.tsx`](./components/ui/ThreeHeroCanvas.tsx) |
+| **SEO &amp; Lokasi** | Schema.org JSON-LD (`Organization`, `ProfessionalService`, `FAQPage`) | [`JsonLd.tsx`](./components/seo/JsonLd.tsx) |
 
----
+<p align="center">
+  <img src="./.github/assets/divider-pulse.svg" alt="" width="100%" />
+</p>
 
-## Fitur Utama &amp; Rekayasa Performa
+## Maskot &amp; Pipeline Asisten ForteAI
 
-- **Rendering Three.js Terkontrol (`ThreeHeroCanvas`)** — Membatasi frame rate dan menonaktifkan fisika pada layar kecil, menjeda loop animasi saat komponen berada di luar viewport atau tab tidak aktif, serta otomatis beralih ke satu frame statis pada renderer software (`SwiftShader`, `llvmpipe`, dll.).
-- **Aset Teknologi &amp; Media Self-Hosted** — Ikon teknologi disimpan lokal sebagai SVG di [`public/icons/tech/`](./public/icons/tech/) dengan header `Cache-Control: immutable` selama 1 tahun pada [`next.config.ts`](./next.config.ts), sehingga runtime tidak bergantung pada CDN pihak ketiga.
-- **Maskot Interaktif Ringan** — Sprite maskot menggunakan format WebP `2x` Retina dan menunda pemuatan pose penerbangan tambahan hingga selesai fase render kritis awal.
-- **Peta Lokasi Tanpa Gangguan Render Awal** — Embed Google Maps di [`CTABanner.tsx`](./components/sections/CTABanner.tsx) dimuat *lazy* melalui `IntersectionObserver` lengkap dengan skema lokasi terpusat di [`lib/location.ts`](./lib/location.ts).
-- **Deteksi Lingkungan Audit Terpisah (`lib/audit.ts`)** — Memastikan animasi splash pembuka dan efek berat tidak menahan pengukuran metrik awal pada alat audit otomatis, tanpa mengurangi pengalaman pengunjung asli.
-
----
-
-## Pipeline Asisten ForteAI
+Panel konsultasi interaktif **ForteAI** memadukan sprite WebP `2x` Retina ringan (~13 KiB per pose), kurva terbang Cubic Bezier adaptif, dan arsitektur resolusi tiga tingkat agar tetap responsif meski tanpa koneksi AI eksternal.
 
 <p align="center">
   <img src="./.github/assets/forteai-pipeline.svg" alt="Arsitektur Bertingkat Asisten ForteAI" width="100%" />
 </p>
 
-1. **Quick Action** — Pertanyaan umum dijawab seketika di sisi klien tanpa memanggil API eksternal.
-2. **Local Knowledge &amp; Fallback** — Permintaan standar seputar layanan, alur kerja, atau lokasi diselesaikan secara deterministik dan bertindak sebagai cadangan otomatis bila layanan AI tidak tersedia.
-3. **Serverless AI Proxy** — Route [`/api/assistant`](./app/api/assistant/route.ts) meneruskan pertanyaan terbuka secara aman di sisi server dengan validasi origin dan pembatasan laju (*rate limiting*) per alamat IP.
+<div align="center">
 
----
+| Pose Interaktif (`greet`) | Pose Melayang (`forward`) | Pose Terbang (`fly`) |
+| :---: | :---: | :---: |
+| <img src="./public/images/forteai-mascot.webp" alt="ForteAI Pose Greet" width="76" /> | <img src="./public/images/forteai-mascot-forward.webp" alt="ForteAI Pose Forward" width="74" /> | <img src="./public/images/forteai-mascot-fly.webp" alt="ForteAI Pose Fly" width="84" /> |
+| *Eye-tracking kursor &amp; idle bob* | *Transisi landing &amp; gerak vertikal* | *Terbang horizontal kiri/kanan simetris* |
 
-## Struktur Halaman &amp; Direktori
+</div>
 
-Alur halaman utama disusun berurutan melalui [`app/page.tsx`](./app/page.tsx):
+1. **Quick Action:** Pertanyaan umum dijawab seketika di sisi klien tanpa memanggil API eksternal.
+2. **Local Knowledge &amp; Fallback:** Pertanyaan seputar layanan, alur kerja, atau kontak diselesaikan secara deterministik dan berfungsi sebagai cadangan otomatis bila kuota layanan AI habis.
+3. **Serverless AI Proxy:** Route [`/api/assistant`](./app/api/assistant/route.ts) meneruskan pertanyaan terbuka di sisi server dengan validasi origin, pembatasan laju (*rate limiting*) per IP, serta proteksi kredensial API.
 
-`Hero` &rarr; `TechMarquee` &rarr; `ServicesGrid` &rarr; `CapabilityShowcase` &rarr; `WhyUs` &rarr; `Workflow` &rarr; `Testimonials` &rarr; `FAQ` &rarr; `CTABanner`
+<p align="center">
+  <img src="./.github/assets/divider-pulse.svg" alt="" width="100%" />
+</p>
+
+## Anatomi Halaman &amp; Struktur Direktori
+
+Susunan halaman utama dirangkai melalui [`app/page.tsx`](./app/page.tsx) dengan kontrak navigasi section berikut:
+
+| Urutan | Section | Fokus Konten |
+| :---: | :--- | :--- |
+| `01` | [`Hero.tsx`](./components/sections/Hero.tsx) | Hero utama + kanvas partikel 3D `ThreeHeroCanvas` |
+| `02` | [`TechMarquee.tsx`](./components/sections/TechMarquee.tsx) | Deretan ikon SVG teknologi self-hosted |
+| `03` | [`ServicesGrid.tsx`](./components/sections/ServicesGrid.tsx) | Katalog layanan web, aplikasi custom, dan otomasi |
+| `04` | [`CapabilityShowcase.tsx`](./components/sections/CapabilityShowcase.tsx) | Kapabilitas teknis lintas platform &amp; arsitektur sistem |
+| `05` | [`WhyUs.tsx`](./components/sections/WhyUs.tsx) &amp; [`Workflow.tsx`](./components/sections/Workflow.tsx) | Keunggulan kerja &amp; tahapan eksekusi proyek |
+| `06` | [`Testimonials.tsx`](./components/sections/Testimonials.tsx) &amp; [`FAQ.tsx`](./components/sections/FAQ.tsx) | Bukti kolaborasi klien &amp; pertanyaan yang sering diajukan |
+| `07` | [`CTABanner.tsx`](./components/sections/CTABanner.tsx) | Formulir konsultasi WhatsApp &amp; embed peta lokasi studio |
 
 <details>
-<summary>Lihat pohon direktori lengkap</summary>
+<summary>Buka pohon direktori repositori lengkap</summary>
 
 ```text
 app/
@@ -69,7 +93,7 @@ app/
 ├── globals.css              # Token tema light/dark & animasi UI
 ├── layout.tsx               # Shell global, metadata SEO, inisialisasi tema
 ├── not-found.tsx            # Halaman 404 kustom
-└── page.tsx                 # Susunan 9 section utama
+└── page.tsx                 # Susunan section halaman utama
 components/
 ├── sections/                # Header, Hero, TechMarquee, ServicesGrid, CapabilityShowcase,
 │                            # WhyUs, Workflow, Testimonials, FAQ, CTABanner, Footer
@@ -81,7 +105,7 @@ lib/
 ├── forteai-knowledge.ts     # Basis pengetahuan layanan & logika fallback lokal
 └── location.ts              # Sumber tunggal metadata lokasi studio & area layanan
 public/
-├── icons/tech/              # Ikon teknologi SVG self-hosted
+├── icons/tech/              # Ikon teknologi SVG self-hosted (cache 1 tahun)
 ├── images/                  # Aset sprite WebP & PNG maskot ForteAI
 ├── favicon.svg              # Ikon aplikasi
 ├── logo.svg                 # Lockup brand
@@ -94,54 +118,71 @@ scripts/
 
 </details>
 
----
+<p align="center">
+  <img src="./.github/assets/divider-pulse.svg" alt="" width="100%" />
+</p>
 
-## Pengembangan Lokal
+## Menjalankan di Lokal &amp; Environment
 
-Pastikan **Node.js 20+** terpasang, lalu jalankan perintah berikut dari root repositori:
+Pastikan **Node.js 20+** terpasang, lalu jalankan perintah pengembangan dari root proyek:
 
 ```bash
 npm install
-npm run dev          # Membuka server pengembangan di http://localhost:3000
+npm run dev          # http://localhost:3000
 ```
 
-| Perintah | Fungsi |
+| Perintah | Kegunaan |
 | :--- | :--- |
-| `npm run dev` | Menjalankan Next.js development server lokal |
+| `npm run dev` | Menjalankan development server lokal Next.js |
 | `npx tsc --noEmit` | Memeriksa tipe TypeScript secara ketat (`strict`) |
 | `npm run build` | Membangun output produksi Next.js (`.next`) |
-| `node scripts/fetch-tech-icons.mjs` | Memperbarui koleksi ikon SVG lokal di `public/icons/tech/` |
+| `node scripts/fetch-tech-icons.mjs` | Menyinkronkan ulang koleksi ikon SVG di `public/icons/tech/` |
 
----
-
-## Konfigurasi Environment Variables
-
-Untuk menguji integrasi Gemini API pada route `/api/assistant` secara lokal, salin [`.env.example`](./.env.example) menjadi `.env.local` dan isi kredensial Anda hanya di file lokal tersebut (**jangan pernah commit `.env` atau `.env.local` ke repositori**):
+Untuk menguji integrasi Gemini API secara lokal, salin [`.env.example`](./.env.example) menjadi `.env.local` dan isi nilainya hanya di komputer lokal (**jangan pernah commit `.env` atau `.env.local`**):
 
 | Variabel | Wajib | Default | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `GEMINI_API_KEY` | Tidak | `—` | Kunci API Google AI Studio untuk respons AI terbuka di `/api/assistant` |
-| `GEMINI_MODEL` | Tidak | `gemini-3.5-flash-lite` | Mengganti nama model Gemini secara opsional |
-| `GITHUB_PAGES` | Tidak | `—` | Set ke `"true"` hanya ketika mengekspor situs statis ke `./out` |
+| `GEMINI_API_KEY` | Tidak | `-` | Kunci API Google AI Studio untuk respons AI terbuka di `/api/assistant` |
+| `GEMINI_MODEL` | Tidak | `gemini-3.5-flash-lite` | Override nama model Gemini secara opsional |
+| `GITHUB_PAGES` | Tidak | `-` | Set ke `"true"` hanya untuk ekspor statis ke `./out` |
 
-> Tanpa `GEMINI_API_KEY`, situs dan panel chat ForteAI tetap berjalan normal menggunakan basis pengetahuan dan fallback lokal.
+> Tanpa `GEMINI_API_KEY`, situs web dan panel ForteAI tetap aktif menggunakan fallback lokal.
 
----
+<p align="center">
+  <img src="./.github/assets/divider-pulse.svg" alt="" width="100%" />
+</p>
 
 ## Deployment
 
-### Vercel (Direkomendasikan)
+<details open>
+<summary>Vercel (Direkomendasikan untuk Produksi Penuh)</summary>
 
-1. Arahkan **Production Branch** proyek di dashboard Vercel ke branch utama repositori.
-2. Tambahkan `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`) melalui **Settings &rarr; Environment Variables** di Vercel.
-3. Push ke branch utama untuk memicu `npm run build` otomatis beserta dukungan server route `/api/assistant` dan header cache aset statis.
+1. Arahkan **Production Branch** proyek di dashboard Vercel ke branch utama repositori (`master`).
+2. Daftarkan `GEMINI_API_KEY` (dan opsional `GEMINI_MODEL`) pada **Settings &rarr; Environment Variables**.
+3. Setiap push ke branch produksi otomatis menjalankan `npm run build` beserta dukungan serverless `/api/assistant` dan header cache aset statis.
 
-### Static Export (GitHub Pages)
+</details>
 
-Build standar (`npm run build`) menghasilkan output server Next.js di `.next`. Untuk menghasilkan export statis di `./out` secara lokal pada PowerShell:
+<details>
+<summary>Static Export / GitHub Pages</summary>
+
+Build standar (`npm run build`) menghasilkan server build di `.next`. Untuk menghasilkan export statis di `./out` secara lokal di PowerShell:
 
 ```powershell
 $env:GITHUB_PAGES="true"; npm run build
 ```
 
-Repositori ini menyertakan workflow manual (`workflow_dispatch`) pada [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml). Pada mode export statis murni, route server `/api/assistant` tidak aktif sehingga ForteAI otomatis melayani pengguna lewat fallback lokal.
+Repositori menyertakan workflow manual (`workflow_dispatch`) pada [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml). Pada mode static export murni, server route `/api/assistant` tidak aktif sehingga ForteAI otomatis melayani pengguna melalui basis pengetahuan lokal.
+
+</details>
+
+<p align="center">
+  <img src="./.github/assets/divider-pulse.svg" alt="" width="100%" />
+</p>
+
+<p align="center">
+  <strong>Fortesia Tech Innovation</strong> &nbsp;&middot;&nbsp;
+  <a href="https://fortesiatechinnovation.web.id">fortesiatechinnovation.web.id</a> &nbsp;&middot;&nbsp;
+  <a href="https://wa.me/6285129792711">WhatsApp</a> &nbsp;&middot;&nbsp;
+  <a href="mailto:fortesiatechinnovation@gmail.com">Email</a>
+</p>
